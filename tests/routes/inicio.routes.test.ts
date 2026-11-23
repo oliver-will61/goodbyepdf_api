@@ -60,19 +60,24 @@ describe('página inicial: seções de ferramentas e filtros', () => {
         expect(linksDeConversao(secao)).toEqual(links)
     })
 
-    it('os cartões usam o ícone de PDF com o texto "PDF" no lugar do ícone genérico de documento', () => {
+    it('os cartões usam o ícone de PDF com o texto "PDF" recortado da faixa no lugar do ícone genérico de documento', () => {
         const ferramentas = html.slice(html.indexOf('<div id="ferramentas"'))
-        // início do contorno do novo ícone (documento com a dobra no canto) e o "P" desenhado em branco
-        const contornoPdf = 'd="M6.75 2.25h7.5l5.25 5.25v12.75'
-        const letrasPdf = '<path fill="#fff" stroke="none" d="M6.46 14.83H5.84V16.3H4.85V12.2H6.46'
+        const conta = (texto: string, trecho: string) => texto.split(trecho).length - 1
+        // viewBox recortado, contorno interrompido atrás da faixa, faixa com as letras recortadas e letras brancas só no modo claro
+        const viewBox = 'viewBox="0.55 1.25 21.5 21.5" stroke-width="1.6"'
+        const contorno = 'd="M5.25 10.5V3.75a1.5 1.5 0 0 1 1.5-1.5h7.5l5.25 5.25v12.75'
+        const faixa = '<path fill="currentColor" fill-rule="evenodd" stroke="none" d="M3.75 10.5h12.75'
+        const letrasClaro = '<path class="dark:hidden" fill="#fff" stroke="none" d="M6.46 14.83H5.84V16.3H4.85V12.2H6.46'
         // um ícone de PDF por cartão que envolve PDF (3 de "Converter de PDF" + 1 de "Converter em PDF")
-        expect(ferramentas.split(contornoPdf).length - 1).toBe(4)
-        expect(ferramentas.split(letrasPdf).length - 1).toBe(4)
-        // o ícone genérico de documento antigo do PDF não aparece mais
+        for (const trecho of [viewBox, contorno, faixa, letrasClaro]) {
+            expect(conta(ferramentas, trecho)).toBe(4)
+        }
+        expect(conta(secaoDoGrupo(html, 'de-pdf'), contorno)).toBe(3)
+        expect(conta(secaoDoGrupo(html, 'em-pdf'), contorno)).toBe(1)
+        // nem o ícone genérico de documento nem a versão anterior (letras brancas sempre visíveis) aparecem mais
         expect(html).not.toContain('H8.25m2.25 0H5.625')
-        // os ícones ficam nas seções de PDF: 3 em "de-pdf" e 1 em "em-pdf"
-        expect(secaoDoGrupo(html, 'de-pdf').split(contornoPdf).length - 1).toBe(3)
-        expect(secaoDoGrupo(html, 'em-pdf').split(contornoPdf).length - 1).toBe(1)
+        expect(html).not.toContain('<path fill="#fff" stroke="none"')
+        expect(html).not.toContain('d="M6.75 2.25h7.5l5.25 5.25')
     })
 
     it('carrega e serve o script dos filtros', async () => {
