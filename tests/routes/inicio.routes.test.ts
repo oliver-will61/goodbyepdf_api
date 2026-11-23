@@ -60,6 +60,21 @@ describe('página inicial: seções de ferramentas e filtros', () => {
         expect(linksDeConversao(secao)).toEqual(links)
     })
 
+    it('os cartões usam o ícone de PDF com o texto "PDF" no lugar do ícone genérico de documento', () => {
+        const ferramentas = html.slice(html.indexOf('<div id="ferramentas"'))
+        // início do contorno do novo ícone (documento com a dobra no canto) e o "P" desenhado em branco
+        const contornoPdf = 'd="M6.75 2.25h7.5l5.25 5.25v12.75'
+        const letrasPdf = '<path fill="#fff" stroke="none" d="M6.46 14.83H5.84V16.3H4.85V12.2H6.46'
+        // um ícone de PDF por cartão que envolve PDF (3 de "Converter de PDF" + 1 de "Converter em PDF")
+        expect(ferramentas.split(contornoPdf).length - 1).toBe(4)
+        expect(ferramentas.split(letrasPdf).length - 1).toBe(4)
+        // o ícone genérico de documento antigo do PDF não aparece mais
+        expect(html).not.toContain('H8.25m2.25 0H5.625')
+        // os ícones ficam nas seções de PDF: 3 em "de-pdf" e 1 em "em-pdf"
+        expect(secaoDoGrupo(html, 'de-pdf').split(contornoPdf).length - 1).toBe(3)
+        expect(secaoDoGrupo(html, 'em-pdf').split(contornoPdf).length - 1).toBe(1)
+    })
+
     it('carrega e serve o script dos filtros', async () => {
         expect(html).toContain('<script type="module" src="/assets/js/pages/inicio.js"></script>')
 
