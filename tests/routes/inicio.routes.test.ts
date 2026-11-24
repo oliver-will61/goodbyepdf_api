@@ -63,8 +63,8 @@ describe('página inicial: seções de ferramentas e filtros', () => {
     it('os cartões usam o ícone de PDF com o texto "PDF" recortado da faixa no lugar do ícone genérico de documento', () => {
         const ferramentas = html.slice(html.indexOf('<div id="ferramentas"'))
         const conta = (texto: string, trecho: string) => texto.split(trecho).length - 1
-        // viewBox recortado, contorno interrompido atrás da faixa, faixa com as letras recortadas e letras brancas só no modo claro
-        const viewBox = 'viewBox="0.55 1.25 21.5 21.5" stroke-width="1.6"'
+        // viewBox 24 e traço 1.8 (como os outros ícones), contorno interrompido atrás da faixa, faixa com as letras recortadas e letras brancas só no modo claro
+        const viewBox = '<svg class="size-6" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 10.5V3.75'
         const contorno = 'd="M5.25 10.5V3.75a1.5 1.5 0 0 1 1.5-1.5h7.5l5.25 5.25v12.75'
         const faixa = '<path fill="currentColor" fill-rule="evenodd" stroke="none" d="M3.75 10.5h12.75'
         const letrasClaro = '<path class="dark:hidden" fill="#fff" stroke="none" d="M6.46 14.83H5.84V16.3H4.85V12.2H6.46'
@@ -78,6 +78,7 @@ describe('página inicial: seções de ferramentas e filtros', () => {
         expect(html).not.toContain('H8.25m2.25 0H5.625')
         expect(html).not.toContain('<path fill="#fff" stroke="none"')
         expect(html).not.toContain('d="M6.75 2.25h7.5l5.25 5.25')
+        expect(html).not.toContain('viewBox="0.55 1.25 21.5 21.5"')
     })
 
     it('carrega e serve o script dos filtros', async () => {
